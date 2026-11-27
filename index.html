@@ -1,1 +1,44 @@
-FULL_HTML_CONTENT_WILL_BE_REPLACED
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Things to Do. On Earth.</title>
+<style>
+:root { --forest: #193c30; --ivory: #fff8e9; --cream: #f7f4eb; --text: #1a1a1a; --muted: #6b6b6b; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Georgia, serif; background: var(--ivory); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+header { background: var(--forest); color: var(--ivory); padding: 1.5rem; text-align: center; }
+header h1 { font-size: 1.4rem; font-weight: normal; }
+.tabs { display: flex; background: var(--cream); position: sticky; top: 0; z-index: 10; }
+.tab { flex: 1; padding: 0.9rem; text-align: center; font-family: system-ui; font-size: 0.75rem; text-transform: uppercase; color: var(--muted); cursor: pointer; border: none; background: none; }
+.tab.active { color: var(--forest); border-bottom: 2px solid var(--forest); }
+main { flex: 1; padding: 1.2rem; max-width: 480px; margin: 0 auto; width: 100%; }
+.hero { background: var(--forest); color: var(--ivory); border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem; }
+.card { background: white; border-radius: 12px; padding: 1.2rem; margin-bottom: 1rem; box-shadow: 0 2px 8px rgba(25,60,48,0.06); }
+.habit { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--forest); display: inline-flex; align-items: center; justify-content: center; margin: 0.3rem; cursor: pointer; }
+.habit.done { background: var(--forest); color: white; }
+.btn { background: var(--forest); color: var(--ivory); border: none; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; margin-top: 0.5rem; }
+</style>
+</head>
+<body>
+<header><h1>Things to Do. On Earth.</h1><p>A more interesting life.</p></header>
+<nav class="tabs">
+<button class="tab active" data-tab="home">Home</button>
+<button class="tab" data-tab="plan">Plan</button>
+<button class="tab" data-tab="discover">Discover</button>
+<button class="tab" data-tab="progress">Progress</button>
+<button class="tab" data-tab="profile">Profile</button>
+</nav>
+<main id="content"></main>
+<script>
+const state = { habits: { outside: true, write: false, move: true, tidy: false, connect: false }, saved: [] };
+function render() {
+  document.getElementById('content').innerHTML = `<div class="hero"><h2>Please look up.</h2><p>Quite a lot exists outside your apartment.</p></div><div>${Object.entries(state.habits).map(([k,v]) => `<span class="habit ${v?'done':''}" onclick="toggle('${k}')">${k.slice(0,4)}</span>`).join('')}</div><div class="card"><strong>Next: Lunch at 12:30</strong><p>Who arranged all of this?</p></div>`;
+}
+function toggle(k) { state.habits[k] = !state.habits[k]; render(); }
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => { document.querySelectorAll('.tab').forEach(x => x.classList.remove('active')); t.classList.add('active'); render(); });
+render();
+</script>
+</body>
+</html>

@@ -8,36 +8,116 @@
 :root { --forest: #193c30; --ivory: #fff8e9; --cream: #f7f4eb; --text: #1a1a1a; --muted: #6b6b6b; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: Georgia, serif; background: var(--ivory); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
-header { background: var(--forest); color: var(--ivory); padding: 1.5rem; text-align: center; }
-header h1 { font-size: 1.4rem; font-weight: normal; }
-.tabs { display: flex; background: var(--cream); position: sticky; top: 0; z-index: 10; }
-.tab { flex: 1; padding: 0.9rem; text-align: center; font-family: system-ui; font-size: 0.75rem; text-transform: uppercase; color: var(--muted); cursor: pointer; border: none; background: none; }
+header { background: var(--forest); color: var(--ivory); padding: 1.5rem 1.2rem 1rem; text-align: center; }
+header h1 { font-size: 1.4rem; font-weight: normal; letter-spacing: 0.5px; }
+header p { font-size: 0.85rem; opacity: 0.8; margin-top: 0.3rem; font-family: system-ui, sans-serif; }
+.tabs { display: flex; background: var(--cream); border-bottom: 1px solid #e0d9c8; position: sticky; top: 0; z-index: 10; }
+.tab { flex: 1; padding: 0.9rem 0.5rem; text-align: center; font-family: system-ui, sans-serif; font-size: 0.75rem; letter-spacing: 0.3px; text-transform: uppercase; color: var(--muted); cursor: pointer; border: none; background: none; }
 .tab.active { color: var(--forest); border-bottom: 2px solid var(--forest); }
 main { flex: 1; padding: 1.2rem; max-width: 480px; margin: 0 auto; width: 100%; }
-.hero { background: var(--forest); color: var(--ivory); border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem; }
-.card { background: white; border-radius: 12px; padding: 1.2rem; margin-bottom: 1rem; box-shadow: 0 2px 8px rgba(25,60,48,0.06); }
-.habit { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--forest); display: inline-flex; align-items: center; justify-content: center; margin: 0.3rem; cursor: pointer; }
+.hero { background: linear-gradient(135deg, var(--forest), #244b39); color: var(--ivory); border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem; }
+.hero h2 { font-size: 1.5rem; font-weight: normal; margin-bottom: 0.5rem; }
+.hero p { font-family: system-ui, sans-serif; font-size: 0.9rem; opacity: 0.9; }
+.progress-summary { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.8rem; margin: 1rem 0; }
+.progress-item { text-align: center; font-family: system-ui, sans-serif; font-size: 0.75rem; }
+.progress-item .num { font-size: 1.4rem; color: var(--forest); display: block; font-family: Georgia, serif; }
+.habits { display: flex; gap: 0.6rem; margin: 1rem 0; flex-wrap: wrap; }
+.habit { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--forest); display: flex; align-items: center; justify-content: center; font-family: system-ui, sans-serif; font-size: 0.65rem; cursor: pointer; background: white; text-align: center; }
 .habit.done { background: var(--forest); color: white; }
-.btn { background: var(--forest); color: var(--ivory); border: none; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; margin-top: 0.5rem; }
+.card { background: white; border-radius: 12px; padding: 1.2rem; margin-bottom: 1rem; box-shadow: 0 2px 8px rgba(25,60,48,0.06); }
+.btn { background: var(--forest); color: var(--ivory); border: none; padding: 0.5rem 1rem; border-radius: 6px; font-family: system-ui, sans-serif; font-size: 0.8rem; cursor: pointer; margin-top: 0.5rem; }
+.small { font-family: system-ui, sans-serif; font-size: 0.8rem; color: var(--muted); }
+.section-title { font-size: 1.1rem; margin-bottom: 0.8rem; font-weight: normal; }
 </style>
 </head>
 <body>
-<header><h1>Things to Do. On Earth.</h1><p>A more interesting life.</p></header>
+<header>
+  <h1>Things to Do. On Earth.</h1>
+  <p>A more interesting life.</p>
+</header>
 <nav class="tabs">
-<button class="tab active" data-tab="home">Home</button>
-<button class="tab" data-tab="plan">Plan</button>
-<button class="tab" data-tab="discover">Discover</button>
-<button class="tab" data-tab="progress">Progress</button>
-<button class="tab" data-tab="profile">Profile</button>
+  <button class="tab active" data-tab="home">Home</button>
+  <button class="tab" data-tab="plan">Plan</button>
+  <button class="tab" data-tab="discover">Discover</button>
+  <button class="tab" data-tab="progress">Progress</button>
+  <button class="tab" data-tab="profile">Profile</button>
 </nav>
 <main id="content"></main>
 <script>
-const state = { habits: { outside: true, write: false, move: true, tidy: false, connect: false }, saved: [] };
-function render() {
-  document.getElementById('content').innerHTML = `<div class="hero"><h2>Please look up.</h2><p>Quite a lot exists outside your apartment.</p></div><div>${Object.entries(state.habits).map(([k,v]) => `<span class="habit ${v?'done':''}" onclick="toggle('${k}')">${k.slice(0,4)}</span>`).join('')}</div><div class="card"><strong>Next: Lunch at 12:30</strong><p>Who arranged all of this?</p></div>`;
+const defaultState = {
+  habits: { outside: true, write: false, move: true, tidy: false, connect: false },
+  saved: [],
+  events: [
+    { id:1, title: "Beginner rollerblading", loc: "Central Park", time: "Sat 11am", price: "$25", why: "Athlete goal" },
+    { id:2, title: "Jazz at the Village Vanguard", loc: "West Village", time: "Fri 8pm", price: "$40", why: "Connection" },
+    { id:3, title: "Look at the sky", loc: "Anywhere", time: "15 min", price: "Free", why: "Please look up" },
+    { id:4, title: "Photography walk", loc: "Brooklyn", time: "Sat afternoon", price: "Free", why: "Curiosity" }
+  ],
+  goals: [
+    { title: "Japan", next: "Choose a travel month" },
+    { title: "Skier", next: "Book a beginner lesson" },
+    { title: "Author", next: "Write 250 words" },
+    { title: "Founder", next: "Interview one customer" }
+  ]
+};
+let state = JSON.parse(localStorage.getItem('thingsToDo') || JSON.stringify(defaultState));
+state.events = defaultState.events;
+state.goals = defaultState.goals;
+if (!state.saved) state.saved = [];
+function save() { localStorage.setItem('thingsToDo', JSON.stringify(state)); }
+function renderHome() {
+  const done = Object.values(state.habits).filter(Boolean).length;
+  const total = Object.keys(state.habits).length;
+  return `<div class="hero"><h2>Please look up.</h2><p>Quite a lot exists outside your apartment.</p></div>
+  <div class="progress-summary">
+    <div class="progress-item"><span class="num">${done}/${total}</span>habits</div>
+    <div class="progress-item"><span class="num">${state.saved.length}</span>saved</div>
+    <div class="progress-item"><span class="num">${state.goals.length}</span>goals</div>
+  </div>
+  <div class="section-title">Basic human operations</div>
+  <div class="habits">${Object.entries(state.habits).map(([k,v]) => `<div class="habit ${v?'done':''}" onclick="toggleHabit('${k}')">${k.slice(0,4)}</div>`).join('')}</div>
+  <div class="card"><div class="small">Next</div><strong>Lunch at 12:30</strong><p class="small">Who arranged all of this?</p></div>
+  <div class="card"><div class="small">Suggested</div><strong>Go somewhere without needing anything.</strong><p class="small">You can put this away now.</p></div>`;
 }
-function toggle(k) { state.habits[k] = !state.habits[k]; render(); }
-document.querySelectorAll('.tab').forEach(t => t.onclick = () => { document.querySelectorAll('.tab').forEach(x => x.classList.remove('active')); t.classList.add('active'); render(); });
+function renderPlan() {
+  return `<div class="section-title">Who arranged all of this?</div>
+  <div class="card"><strong>09:00 Movement</strong><br><span class="small">Suggested</span></div>
+  <div class="card"><strong>12:30 Lunch</strong><br><span class="small">Confirmed</span></div>
+  <div class="card"><strong>15:00 Work</strong><br><span class="small">A printer receives its own dramatic close-up</span></div>
+  <div class="card"><strong>18:30 Enjoyment</strong><br><span class="small">Nothing in particular</span></div>
+  <p class="small">No mandatory chronology. Rest is legitimate.</p>`;
+}
+function renderDiscover() {
+  return `<div class="section-title">Have you seen this planet?</div>
+  ${state.events.map(e => `<div class="card"><strong>${e.title}</strong><p class="small">${e.loc} • ${e.time} • ${e.price}</p><p class="small">${e.why}</p><button class="btn" onclick="saveEvent(${e.id})">Save</button></div>`).join('')}`;
+}
+function renderProgress() {
+  return `<div class="section-title">While we're here.</div>
+  ${state.goals.map(g => `<div class="card"><strong>${g.title}</strong><p class="small">${g.next}</p></div>`).join('')}
+  <p class="small">Photographs from the future. These have not happened.</p>`;
+}
+function renderProfile() {
+  return `<div style="text-align:center;margin-bottom:1.5rem"><div style="width:80px;height:80px;border-radius:50%;background:var(--forest);margin:0 auto 0.8rem;display:flex;align-items:center;justify-content:center;color:var(--ivory);font-size:1.5rem">You</div><h2 style="font-weight:normal">Apparently, this is you.</h2><p class="small">A person on record.</p></div>
+  <div class="card">Friends • We have progressed beyond discussing it.</div>
+  <div class="card">Sunday edition • Seven days have passed.</div>
+  <div class="card">Settings • Preferences persist.</div>`;
+}
+function toggleHabit(k) { state.habits[k] = !state.habits[k]; save(); render(); }
+function saveEvent(id) {
+  if (!state.saved.includes(id)) { state.saved.push(id); save(); alert('Saved. No professional benefit identified.'); render(); }
+  else alert('Already saved.');
+}
+const renders = { home: renderHome, plan: renderPlan, discover: renderDiscover, progress: renderProgress, profile: renderProfile };
+let current = 'home';
+function render() { document.getElementById('content').innerHTML = renders[current](); }
+document.querySelectorAll('.tab').forEach(t => {
+  t.onclick = () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    current = t.dataset.tab;
+    render();
+  };
+});
 render();
 </script>
 </body>
